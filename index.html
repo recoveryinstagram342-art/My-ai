@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>A-S AI | Advanced Mathematics Intelligence</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    font-family:'Inter',sans-serif;
+    background:#050a18;
+    overflow:hidden;
+    color:white;
+}
+
+/* Boot Screen */
+.boot-screen{
+    position:fixed;
+    inset:0;
+    background:#000814;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+    transition:opacity 1s ease;
+}
+
+.boot-text{
+    font-family:'Orbitron',sans-serif;
+    font-size:18px;
+    margin-bottom:20px;
+    color:#00f5ff;
+    letter-spacing:2px;
+}
+
+.progress-bar{
+    width:300px;
+    height:6px;
+    background:rgba(255,255,255,0.1);
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.progress{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#00f5ff,#8f00ff);
+    transition:width 0.3s ease;
+}
+
+/* Neural Network Canvas */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+/* Main Layout */
+.main{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:20px;
+    opacity:0;
+    transition:opacity 1.5s ease;
+}
+
+/* Glass Card */
+.card{
+    backdrop-filter:blur(20px);
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(0,255,255,0.2);
+    padding:50px;
+    border-radius:25px;
+    width:90%;
+    max-width:800px;
+    box-shadow:0 0 50px rgba(0,255,255,0.15);
+    animation:fadeIn 1.5s ease-out;
+}
+
+@keyframes fadeIn{
+    from{opacity:0;transform:translateY(30px);}
+    to{opacity:1;transform:translateY(0);}
+}
+
+/* Title */
+h1{
+    font-family:'Orbitron',sans-serif;
+    font-size:clamp(28px,5vw,48px);
+    background:linear-gradient(90deg,#00f5ff,#8f00ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    margin-bottom:20px;
+    min-height:60px;
+    line-height:1.3;
+    animation:glowPulse 3s ease-in-out infinite alternate;
+}
+
+@keyframes glowPulse{
+    from{text-shadow:0 0 10px rgba(0,245,255,0.3);}
+    to{text-shadow:0 0 25px rgba(143,0,255,0.8);}
+}
+
+.cursor{
+    display:inline-block;
+    width:3px;
+    background:#00f5ff;
+    margin-left:5px;
+    animation:blink 1s infinite;
+}
+
+@keyframes blink{
+    0%,50%,100%{opacity:1;}
+    25%,75%{opacity:0;}
+}
+
+p{
+    font-size:18px;
+    color:#cbd5e1;
+    margin-bottom:40px;
+}
+
+/* Button */
+.start-btn{
+    padding:16px 50px;
+    font-size:18px;
+    font-weight:600;
+    letter-spacing:2px;
+    color:white;
+    background:linear-gradient(90deg,#00f5ff,#8f00ff);
+    border:none;
+    border-radius:50px;
+    cursor:pointer;
+    transition:0.4s;
+    box-shadow:0 0 25px rgba(0,245,255,0.6);
+}
+
+.start-btn:hover{
+    transform:translateY(-4px);
+    box-shadow:0 0 40px rgba(143,0,255,0.9);
+}
+</style>
+</head>
+<body>
+
+<div class="boot-screen" id="boot">
+    <div class="boot-text" id="bootText">INITIALIZING A-S AI...</div>
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+</div>
+
+<canvas id="network"></canvas>
+
+<div class="main" id="mainContent">
+    <div class="card">
+        <h1 id="typing"></h1>
+        <p>
+            A-S AI is an advanced artificial intelligence system engineered for 
+            precision mathematics, analytical modeling, and computational excellence.
+            Built for the future of intelligent problem solving.
+        </p>
+        <button class="start-btn" onclick="goLogin()">START SYSTEM</button>
+    </div>
+</div>
+
+<script>
+
+/* Boot Sequence */
+let progress = 0;
+const progressBar = document.getElementById("progress");
+const bootScreen = document.getElementById("boot");
+const mainContent = document.getElementById("mainContent");
+
+const bootInterval = setInterval(()=>{
+    progress+=5;
+    progressBar.style.width = progress+"%";
+
+    if(progress>=100){
+        clearInterval(bootInterval);
+        bootScreen.style.opacity="0";
+        setTimeout(()=>{
+            bootScreen.style.display="none";
+            mainContent.style.opacity="1";
+        },1000);
+    }
+},100);
+
+/* Typing Effect */
+const text = "The Future of Mathematical Intelligence";
+let index = 0;
+const typingElement = document.getElementById("typing");
+
+function typeEffect(){
+    if(index < text.length){
+        typingElement.textContent += text.charAt(index);
+        index++;
+        setTimeout(typeEffect, 40);
+    } else {
+        typingElement.innerHTML = text + '<span class="cursor"></span>';
+    }
+}
+setTimeout(typeEffect,1200);
+
+/* Neural Network */
+const canvas = document.getElementById("network");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+let mouse = {x:null,y:null};
+
+window.addEventListener("mousemove",(e)=>{
+    mouse.x=e.x;
+    mouse.y=e.y;
+});
+
+class Node{
+    constructor(){
+        this.x=Math.random()*canvas.width;
+        this.y=Math.random()*canvas.height;
+        this.dx=(Math.random()-0.5)*1;
+        this.dy=(Math.random()-0.5)*1;
+    }
+    update(){
+        this.x+=this.dx;
+        this.y+=this.dy;
+        if(this.x<0||this.x>canvas.width)this.dx*=-1;
+        if(this.y<0||this.y>canvas.height)this.dy*=-1;
+    }
+    draw(){
+        ctx.fillStyle="#00f5ff";
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,2,0,Math.PI*2);
+        ctx.fill();
+    }
+}
+
+let particles=[];
+for(let i=0;i<90;i++) particles.push(new Node());
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    for(let i=0;i<particles.length;i++){
+        particles[i].update();
+        particles[i].draw();
+
+        if(mouse.x){
+            let dx=particles[i].x-mouse.x;
+            let dy=particles[i].y-mouse.y;
+            let dist=Math.sqrt(dx*dx+dy*dy);
+            if(dist<150){
+                ctx.strokeStyle="rgba(143,0,255,0.3)";
+                ctx.beginPath();
+                ctx.moveTo(particles[i].x,particles[i].y);
+                ctx.lineTo(mouse.x,mouse.y);
+                ctx.stroke();
+            }
+        }
+
+        for(let j=i+1;j<particles.length;j++){
+            let dx=particles[i].x-particles[j].x;
+            let dy=particles[i].y-particles[j].y;
+            let dist=Math.sqrt(dx*dx+dy*dy);
+            if(dist<120){
+                ctx.strokeStyle="rgba(0,255,255,0.1)";
+                ctx.beginPath();
+                ctx.moveTo(particles[i].x,particles[i].y);
+                ctx.lineTo(particles[j].x,particles[j].y);
+                ctx.stroke();
+            }
+        }
+    }
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* Button Redirect */
+function goLogin(){
+    document.body.style.transition="1s";
+    document.body.style.opacity="0";
+    setTimeout(()=>{
+        window.location.href="login.html";
+    },1000);
+}
+
+</script>
+</body>
+</html>

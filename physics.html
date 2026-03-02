@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>A-S PHYSICS AI – Student Master Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--primary:#00f5ff;
+--secondary:#ff00aa;
+--glass:rgba(255,255,255,0.05);
+}
+body{
+margin:0;
+font-family:'Inter',sans-serif;
+background:radial-gradient(circle at top,#0b1220,#05080f);
+color:white;
+}
+header{
+padding:15px;
+font-family:'Orbitron';
+font-size:20px;
+background:linear-gradient(90deg,var(--primary),var(--secondary));
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+border-bottom:1px solid var(--primary);
+}
+.container{
+display:flex;
+height:calc(100vh - 60px);
+}
+.sidebar{
+width:220px;
+background:var(--glass);
+padding:15px;
+border-right:1px solid var(--primary);
+}
+.sidebar button{
+display:block;
+width:100%;
+margin-bottom:10px;
+padding:8px;
+background:black;
+color:white;
+border:1px solid var(--primary);
+border-radius:6px;
+cursor:pointer;
+}
+.main{
+flex:1;
+padding:20px;
+overflow:auto;
+}
+.section{display:none;}
+.active{display:block;}
+textarea{
+width:100%;
+height:80px;
+background:black;
+color:white;
+border:none;
+padding:10px;
+border-radius:6px;
+}
+button.run{
+margin-top:10px;
+padding:8px 15px;
+border:none;
+background:linear-gradient(90deg,var(--primary),var(--secondary));
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+.output{
+margin-top:15px;
+background:var(--glass);
+padding:10px;
+border-radius:6px;
+}
+canvas{
+background:black;
+margin-top:15px;
+border-radius:6px;
+}
+</style>
+</head>
+<body>
+
+<header>A-S PHYSICS AI – FUTURE DASHBOARD</header>
+
+<div class="container">
+
+<div class="sidebar">
+<button onclick="show('solve')">Solve</button>
+<button onclick="show('explain')">Explain</button>
+<button onclick="show('practice')">Practice</button>
+<button onclick="show('simulate')">Simulate</button>
+</div>
+
+<div class="main">
+
+<!-- SOLVE -->
+<div id="solve" class="section active">
+<h3>🔹 Smart Solver</h3>
+<textarea id="solveInput" placeholder="A 2kg object accelerates at 3 m/s2. Find force."></textarea>
+<button class="run" onclick="solve()">Solve</button>
+<div class="output" id="solveOutput"></div>
+</div>
+
+<!-- EXPLAIN -->
+<div id="explain" class="section">
+<h3>🔹 Concept Explainer</h3>
+<textarea id="explainInput" placeholder="Explain projectile motion simply"></textarea>
+<button class="run" onclick="explain()">Explain</button>
+<div class="output" id="explainOutput"></div>
+</div>
+
+<!-- PRACTICE -->
+<div id="practice" class="section">
+<h3>🔹 Practice Generator</h3>
+<button class="run" onclick="generate()">Generate Question</button>
+<div class="output" id="practiceOutput"></div>
+</div>
+
+<!-- SIMULATE -->
+<div id="simulate" class="section">
+<h3>🔹 Projectile Simulator</h3>
+Velocity <input id="vel" type="number" value="20">
+Angle <input id="ang" type="number" value="45">
+<button class="run" onclick="simulate()">Simulate</button>
+<canvas id="canvas" width="600" height="300"></canvas>
+</div>
+
+</div>
+</div>
+
+<script>
+
+const g=9.8;
+
+function show(id){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function extractNumbers(text){
+return text.match(/[-+]?[0-9]*\.?[0-9]+/g)?.map(Number)||[];
+}
+
+//////////////// SOLVER //////////////////
+//////////////// ADVANCED SOLVER //////////////////
+function solve(){
+
+let input = document.getElementById("solveInput").value.toLowerCase();
+let nums = extractNumbers(input);
+let output = "Could not understand the problem.";
+let steps = "";
+let m,a,v,u,t,s,F,R,I,V,k;
+
+//////////////////// FORCE ////////////////////
+if(input.includes("force") || input.includes("f = m")){
+if(nums.length >= 2){
+m = nums[0];
+a = nums[1];
+F = m * a;
+
+steps += "Given:<br>";
+steps += "m = " + m + " kg<br>";
+steps += "a = " + a + " m/s²<br><br>";
+steps += "Formula: F = m × a<br>";
+steps += "F = " + m + " × " + a + "<br>";
+
+output = steps + "<br><b>Answer: " + F + " N</b>";
+}
+}
+
+//////////////////// KINETIC ENERGY ////////////////////
+else if(input.includes("kinetic")){
+if(nums.length >= 2){
+m = nums[0];
+v = nums[1];
+let KE = 0.5 * m * v * v;
+
+steps += "Given:<br>";
+steps += "m = " + m + " kg<br>";
+steps += "v = " + v + " m/s<br><br>";
+steps += "Formula: KE = ½mv²<br>";
+steps += "KE = 0.5 × " + m + " × " + v + "²<br>";
+
+output = steps + "<br><b>Answer: " + KE + " J</b>";
+}
+}
+
+//////////////////// OHM'S LAW ////////////////////
+else if(input.includes("voltage") || input.includes("ohm")){
+if(nums.length >= 2){
+I = nums[0];
+R = nums[1];
+V = I * R;
+
+steps += "Given:<br>";
+steps += "I = " + I + " A<br>";
+steps += "R = " + R + " Ω<br><br>";
+steps += "Formula: V = IR<br>";
+steps += "V = " + I + " × " + R + "<br>";
+
+output = steps + "<br><b>Answer: " + V + " V</b>";
+}
+}
+
+//////////////////// SUVAT (v = u + at) ////////////////////
+else if(input.includes("final velocity") || input.includes("u") && input.includes("a") && input.includes("t")){
+if(nums.length >= 3){
+u = nums[0];
+a = nums[1];
+t = nums[2];
+v = u + a*t;
+
+steps += "Given:<br>";
+steps += "u = " + u + " m/s<br>";
+steps += "a = " + a + " m/s²<br>";
+steps += "t = " + t + " s<br><br>";
+steps += "Formula: v = u + at<br>";
+steps += "v = " + u + " + (" + a + " × " + t + ")<br>";
+
+output = steps + "<br><b>Answer: " + v + " m/s</b>";
+}
+}
+
+//////////////////// PROJECTILE RANGE ////////////////////
+else if(input.includes("projectile") || input.includes("range")){
+if(nums.length >= 2){
+v = nums[0];
+let angle = nums[1] * Math.PI / 180;
+let range = (v*v*Math.sin(2*angle))/g;
+
+steps += "Given:<br>";
+steps += "v = " + nums[0] + " m/s<br>";
+steps += "θ = " + nums[1] + "°<br><br>";
+steps += "Formula: R = v² sin2θ / g<br>";
+
+output = steps + "<br><b>Answer: " + range.toFixed(2) + " m</b>";
+}
+}
+
+//////////////////// SPRING TIME PERIOD ////////////////////
+else if(input.includes("spring") || input.includes("time period")){
+if(nums.length >= 2){
+m = nums[0];
+k = nums[1];
+let T = 2*Math.PI*Math.sqrt(m/k);
+
+steps += "Given:<br>";
+steps += "m = " + m + " kg<br>";
+steps += "k = " + k + " N/m<br><br>";
+steps += "Formula: T = 2π√(m/k)<br>";
+
+output = steps + "<br><b>Answer: " + T.toFixed(2) + " s</b>";
+}
+}
+
+document.getElementById("solveOutput").innerHTML = output;
+}
+
+//////////////// EXPLAIN //////////////////
+function explain(){
+let text=document.getElementById("explainInput").value.toLowerCase();
+let out="";
+
+if(text.includes("projectile"))
+out="Projectile motion is motion under gravity where horizontal velocity is constant and vertical motion has acceleration g.";
+else if(text.includes("force"))
+out="Force is a push or pull that causes acceleration. It follows F = m × a.";
+else if(text.includes("energy"))
+out="Energy is the capacity to do work. It exists in kinetic and potential forms.";
+else
+out="Physics studies matter, energy and interactions.";
+
+document.getElementById("explainOutput").innerHTML=out;
+}
+
+//////////////// PRACTICE //////////////////
+let usedQuestions = [];
+
+function generate(){
+
+let templates = [
+generateForce,
+generateKE,
+generateProjectile,
+generateOhm,
+generateSHM
+];
+
+let question;
+let attempts = 0;
+
+do {
+let randomTemplate = templates[Math.floor(Math.random()*templates.length)];
+question = randomTemplate();
+attempts++;
+} while(usedQuestions.includes(question) && attempts < 10);
+
+usedQuestions.push(question);
+
+// keep only last 20
+if(usedQuestions.length > 20){
+usedQuestions.shift();
+}
+
+document.getElementById("practiceOutput").innerHTML = question;
+}
+
+//////////////// QUESTION TYPES //////////////////
+
+function generateForce(){
+let m=randomInt(1,10);
+let a=randomInt(1,10);
+return `A ${m} kg object accelerates at ${a} m/s². Find the force applied.`;
+}
+
+function generateKE(){
+let m=randomInt(1,10);
+let v=randomInt(1,20);
+return `Calculate the kinetic energy of a ${m} kg object moving at ${v} m/s.`;
+}
+
+function generateProjectile(){
+let v=randomInt(10,40);
+let angle=[30,45,60][randomInt(0,2)];
+return `A projectile is launched at ${v} m/s at an angle of ${angle}°. Find the range.`;
+}
+
+function generateOhm(){
+let I=randomInt(1,10);
+let R=randomInt(1,20);
+return `If current is ${I} A and resistance is ${R} Ω, find the voltage.`;
+}
+
+function generateSHM(){
+let m=randomInt(1,5);
+let k=randomInt(100,500);
+return `For a spring system with mass ${m} kg and spring constant ${k} N/m, find the time period.`;
+}
+
+function randomInt(min,max){
+return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+//////////////// SIMULATION //////////////////
+function simulate(){
+let v=parseFloat(document.getElementById("vel").value);
+let angle=parseFloat(document.getElementById("ang").value)*Math.PI/180;
+
+let canvas=document.getElementById("canvas");
+let ctx=canvas.getContext("2d");
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+let t=0;
+let time=(2*v*Math.sin(angle))/g;
+
+let interval=setInterval(()=>{
+ctx.clearRect(0,0,canvas.width,canvas.height);
+let x=v*Math.cos(angle)*t*5;
+let y=v*Math.sin(angle)*t - 0.5*g*t*t;
+let py=canvas.height - y*5;
+ctx.beginPath();
+ctx.arc(x,py,5,0,2*Math.PI);
+ctx.fillStyle="#00f5ff";
+ctx.fill();
+t+=0.05;
+if(t>time) clearInterval(interval);
+},30);
+}
+
+</script>
+</body>
+</html>

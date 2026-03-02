@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>A-S AI GOD MODE v23 OMNI ENGINE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--primary:#00f5ff;
+--secondary:#8f00ff;
+--glass:rgba(255,255,255,0.05);
+}
+body{
+margin:0;
+font-family:'Inter',sans-serif;
+background:radial-gradient(circle at top,#08152c,#040915);
+color:white;
+overflow:hidden;
+}
+header{
+display:flex;
+justify-content:space-between;
+padding:15px 20px;
+background:var(--glass);
+border-bottom:1px solid var(--primary);
+}
+.logo{
+font-family:'Orbitron';
+background:linear-gradient(90deg,var(--primary),var(--secondary));
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+animation:glow 3s infinite alternate;
+}
+@keyframes glow{
+from{ text-shadow:0 0 10px #00f5ff;}
+to{ text-shadow:0 0 25px #8f00ff;}
+}
+button{
+margin:4px;
+padding:6px 12px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+background:linear-gradient(90deg,var(--primary),var(--secondary));
+color:white;
+}
+.container{
+display:flex;
+justify-content:center;
+align-items:center;
+height:calc(100vh - 70px);
+}
+.app{
+width:95%;
+max-width:1300px;
+height:95%;
+display:flex;
+flex-direction:column;
+background:var(--glass);
+border:1px solid var(--primary);
+border-radius:12px;
+overflow:hidden;
+}
+.messages{
+flex:1;
+overflow-y:auto;
+padding:15px;
+display:flex;
+flex-direction:column;
+}
+.message{
+margin-bottom:10px;
+padding:10px 14px;
+border-radius:8px;
+max-width:90%;
+white-space:pre-line;
+}
+.user{background:rgba(0,255,255,0.2);align-self:flex-end;}
+.ai{background:rgba(143,0,255,0.3);}
+canvas{
+width:100%;
+height:300px;
+background:#000;
+border-radius:10px;
+cursor:grab;
+}
+.inputArea{
+display:flex;
+padding:12px;
+}
+input{
+flex:1;
+padding:10px;
+border:none;
+border-radius:6px;
+background:#000;
+color:white;
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">A-S AI GOD MODE v23 OMNI ENGINE</div>
+<div>
+<button onclick="clearAll()">Clear</button>
+<button onclick="exportImage()">Export</button>
+</div>
+</header>
+
+<div class="container">
+<div class="app">
+
+<div class="messages" id="messages"></div>
+
+<div style="padding:10px;">
+<canvas id="graph"></canvas>
+<div style="text-align:center;">
+<button onclick="zoomIn()">+</button>
+<button onclick="zoomOut()">−</button>
+<button onclick="resetView()">Reset</button>
+<button onclick="mode3D()">3D</button>
+</div>
+</div>
+
+<div class="inputArea">
+<input id="userInput" placeholder="solve x^2-5x+6=0 | graph sin(x) | det3 1 2 3 4 5 6 7 8 9">
+<button onclick="process()">Run</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+/* ENTER */
+document.getElementById("userInput").addEventListener("keydown",e=>{
+if(e.key==="Enter") process();
+});
+
+function addMessage(text,type){
+let div=document.createElement("div");
+div.className="message "+type;
+div.innerHTML=text;
+document.getElementById("messages").appendChild(div);
+div.scrollIntoView({behavior:"smooth"});
+}
+
+/* SMART PARSER */
+function smartParse(expr){
+expr=expr.toLowerCase();
+expr=expr.replace(/\s+/g,"");
+expr=expr.replace(/\^/g,"**");
+expr=expr.replace(/pi/g,"Math.PI");
+expr=expr.replace(/\be\b/g,"Math.E");
+expr=expr.replace(/sin/g,"Math.sin");
+expr=expr.replace(/cos/g,"Math.cos");
+expr=expr.replace(/tan/g,"Math.tan");
+expr=expr.replace(/sqrt/g,"Math.sqrt");
+expr=expr.replace(/log/g,"Math.log10");
+expr=expr.replace(/ln/g,"Math.log");
+expr=expr.replace(/(\d)(x)/g,"$1*$2");
+expr=expr.replace(/(\d)\(/g,"$1*(");
+expr=expr.replace(/(x)\(/g,"$1*(");
+expr=expr.replace(/\)\(/g,")*(");
+return expr;
+}
+
+function safeEval(expr,x){
+try{
+expr=smartParse(expr);
+return Function("x","return "+expr)(x);
+}catch{return null;}
+}
+
+/* SOLVE */
+function solveEquation(eq){
+let [left,right]=eq.split("=");
+left=smartParse(left);
+right=smartParse(right);
+let f=x=>safeEval(left,x)-safeEval(right,x);
+let x=0;
+for(let i=0;i<100;i++){
+let fx=f(x);
+let d=(f(x+0.0001)-fx)/0.0001;
+if(Math.abs(d)<1e-6) break;
+x=x-fx/d;
+}
+return x;
+}
+
+/* QUADRATIC */
+function solveQuadratic(eq){
+let cleaned=eq.replace("=0","");
+let a=0,b=0,c=0;
+cleaned.match(/([+-]?\d*)x\*\*2/g)?.forEach(m=>{
+a=parseFloat(m.replace("x**2",""))||1;
+});
+cleaned.match(/([+-]?\d*)x(?!\*)/g)?.forEach(m=>{
+b=parseFloat(m.replace("x",""))||1;
+});
+c=parseFloat(cleaned.replace(/([+-]?\d*)x\*\*2|([+-]?\d*)x/g,""))||0;
+let d=b*b-4*a*c;
+return [( -b+Math.sqrt(d))/(2*a),( -b-Math.sqrt(d))/(2*a)];
+}
+
+/* MATRIX */
+function det3(arr){
+return arr[0]*(arr[4]*arr[8]-arr[5]*arr[7])
+-arr[1]*(arr[3]*arr[8]-arr[5]*arr[6])
++arr[2]*(arr[3]*arr[7]-arr[4]*arr[6]);
+}
+function inverse2(a,b,c,d){
+let det=a*d-b*c;
+return [[d/det,-b/det],[-c/det,a/det]];
+}
+
+/* PROCESS */
+function process(){
+let val=document.getElementById("userInput").value.trim();
+if(!val) return;
+addMessage(val,"user");
+
+if(val.startsWith("eval")){
+let parts=val.match(/eval (.*) at (.*)/);
+addMessage("Result: "+safeEval(parts[1],parseFloat(parts[2])),"ai");
+}
+else if(val.startsWith("graph")){
+graphs.push(val.replace("graph","").trim());
+render();
+}
+else if(val.startsWith("solve")){
+let eq=val.replace("solve","").trim();
+if(eq.includes("x^2")||eq.includes("x**2")){
+let roots=solveQuadratic(eq);
+addMessage("Quadratic Roots:\nx1="+roots[0]+"\nx2="+roots[1],"ai");
+}else{
+addMessage("Solution: x = "+solveEquation(eq),"ai");
+}
+}
+else if(val.startsWith("det3")){
+let arr=val.split(" ").slice(1).map(Number);
+addMessage("Determinant: "+det3(arr),"ai");
+}
+else if(val.startsWith("inv2")){
+let p=val.split(" ").slice(1).map(Number);
+let m=inverse2(...p);
+addMessage("Inverse:\n["+m[0]+"]\n["+m[1]+"]","ai");
+}
+else{
+addMessage("Commands:\neval | graph | solve | det3 | inv2","ai");
+}
+document.getElementById("userInput").value="";
+}
+
+/* GRAPH + 3D */
+let canvas=document.getElementById("graph");
+let ctx=canvas.getContext("2d");
+canvas.width=canvas.offsetWidth;
+canvas.height=300;
+let scale=30;
+let graphs=[];
+let angle=0;
+
+function drawGrid(){
+ctx.strokeStyle="rgba(255,255,255,0.1)";
+for(let x=0;x<canvas.width;x+=scale){
+ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke();
+}
+for(let y=0;y<canvas.height;y+=scale){
+ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke();
+}
+ctx.strokeStyle="#fff";
+ctx.beginPath();
+ctx.moveTo(canvas.width/2,0);
+ctx.lineTo(canvas.width/2,canvas.height);
+ctx.moveTo(0,canvas.height/2);
+ctx.lineTo(canvas.width,canvas.height/2);
+ctx.stroke();
+}
+
+function render(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+drawGrid();
+graphs.forEach(expr=>{
+ctx.beginPath();
+for(let px=0;px<canvas.width;px++){
+let x=(px-canvas.width/2)/scale;
+let y=safeEval(expr,x);
+if(isNaN(y)) continue;
+let py=canvas.height/2-y*scale;
+px===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+}
+ctx.strokeStyle="#00f5ff";
+ctx.stroke();
+});
+}
+
+function mode3D(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+for(let x=-5;x<5;x+=0.4){
+for(let y=-5;y<5;y+=0.4){
+let z=Math.sin(Math.sqrt(x*x+y*y));
+let px=canvas.width/2+(x*Math.cos(angle)-y*Math.sin(angle))*25;
+let py=canvas.height/2-(x*Math.sin(angle)+y*Math.cos(angle))*25-z*15;
+ctx.fillStyle="cyan";
+ctx.fillRect(px,py,2,2);
+}
+}
+angle+=0.1;
+requestAnimationFrame(mode3D);
+}
+
+function zoomIn(){scale+=5;render();}
+function zoomOut(){scale=Math.max(5,scale-5);render();}
+function resetView(){scale=30;render();}
+function clearAll(){graphs=[];ctx.clearRect(0,0,canvas.width,canvas.height);drawGrid();document.getElementById("messages").innerHTML="";}
+function exportImage(){let link=document.createElement("a");link.download="godmode_v23.png";link.href=canvas.toDataURL();link.click();}
+
+drawGrid();
+
+</script>
+</body>
+</html>

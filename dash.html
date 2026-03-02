@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>A-S AI | Neural Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    font-family:'Inter',sans-serif;
+    background:#040915;
+    overflow:hidden;
+    color:white;
+    opacity:0;
+    transition:opacity 1s ease;
+}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+header{
+    width:100%;
+    padding:20px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid rgba(0,255,255,0.2);
+}
+
+.logo{
+    font-family:'Orbitron',sans-serif;
+    font-size:22px;
+    background:linear-gradient(90deg,#00f5ff,#8f00ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes glow{
+    from{text-shadow:0 0 10px rgba(0,245,255,0.4);}
+    to{text-shadow:0 0 25px rgba(143,0,255,0.8);}
+}
+
+.header-right{
+    display:flex;
+    align-items:center;
+    gap:20px;
+}
+
+.clock{
+    font-size:14px;
+    opacity:0.8;
+}
+
+.logout{
+    padding:6px 14px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    background:linear-gradient(90deg,#ff0055,#ff4d00);
+    color:white;
+    font-size:12px;
+}
+
+.container{
+    height:calc(100vh - 80px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+}
+
+.welcome{
+    font-family:'Orbitron',sans-serif;
+    font-size:34px;
+    margin-bottom:10px;
+    background:linear-gradient(90deg,#00f5ff,#8f00ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.sub{
+    opacity:0.7;
+    margin-bottom:60px;
+}
+
+.cards{
+    display:flex;
+    gap:40px;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.card{
+    width:230px;
+    height:210px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(0,255,255,0.3);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    transition:0.4s;
+    box-shadow:0 0 30px rgba(0,255,255,0.1);
+}
+
+.card:hover{
+    transform:translateY(-10px) scale(1.05);
+    box-shadow:0 0 45px #8f00ff;
+}
+
+.icon{
+    font-size:50px;
+    margin-bottom:15px;
+}
+
+.card h3{
+    font-weight:600;
+}
+
+@media(max-width:600px){
+    .cards{
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+<body>
+
+<canvas id="network"></canvas>
+
+<header>
+    <div class="logo">A-S AI Neural Core</div>
+    <div class="header-right">
+        <div class="clock" id="clock"></div>
+        <div id="userEmail">Hi User</div>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<div class="container">
+    <h1 class="welcome">Dashboard</h1>
+    <p class="sub">Select a module to continue</p>
+
+    <div class="cards">
+
+        <div class="card" onclick="openModule('calculator.html')">
+            <div class="icon">🧮</div>
+            <h3>Calculator</h3>
+        </div>
+
+        <div class="card" onclick="openModule('ai.html')">
+            <div class="icon">🤖</div>
+            <h3>Math AI</h3>
+        </div>
+
+        <!-- NEW PHYSICS MODULE -->
+        <div class="card" onclick="openModule('physics.html')">
+            <div class="icon">⚛</div>
+            <h3>Physics AI</h3>
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const verified = localStorage.getItem("asai_verified");
+    const email = localStorage.getItem("asai_email") || "User";
+
+    if(verified !== "true"){
+        window.location.replace("login.html");
+        return;
+    }
+
+    document.getElementById("userEmail").innerText = "Hi " + email;
+    document.body.style.opacity = "1";
+});
+
+function updateClock(){
+    const now = new Date();
+    document.getElementById("clock").innerText = now.toLocaleTimeString();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+function logout(){
+    localStorage.removeItem("asai_verified");
+    document.body.style.opacity="0";
+    setTimeout(()=>{window.location.replace("login.html");},800);
+}
+
+function openModule(page){
+    document.body.style.opacity="0";
+    setTimeout(()=>{window.location.assign(page);},800);
+}
+
+const canvas = document.getElementById("network");
+const ctx = canvas.getContext("2d");
+
+function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+let mouse={x:null,y:null};
+
+window.addEventListener("mousemove",e=>{
+    mouse.x=e.x;
+    mouse.y=e.y;
+});
+
+class Particle{
+    constructor(){
+        this.x=Math.random()*canvas.width;
+        this.y=Math.random()*canvas.height;
+        this.dx=(Math.random()-0.5)*0.4;
+        this.dy=(Math.random()-0.5)*0.4;
+    }
+    update(){
+        this.x+=this.dx;
+        this.y+=this.dy;
+        if(this.x<0||this.x>canvas.width)this.dx*=-1;
+        if(this.y<0||this.y>canvas.height)this.dy*=-1;
+    }
+    draw(){
+        ctx.fillStyle="#00f5ff";
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,2,0,Math.PI*2);
+        ctx.fill();
+    }
+}
+
+let particles=[];
+for(let i=0;i<85;i++)particles.push(new Particle());
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    for(let i=0;i<particles.length;i++){
+        const p=particles[i];
+        p.update();
+        p.draw();
+
+        if(mouse.x){
+            let dx=p.x-mouse.x;
+            let dy=p.y-mouse.y;
+            if(dx*dx+dy*dy<150*150){
+                ctx.strokeStyle="rgba(143,0,255,0.25)";
+                ctx.beginPath();
+                ctx.moveTo(p.x,p.y);
+                ctx.lineTo(mouse.x,mouse.y);
+                ctx.stroke();
+            }
+        }
+
+        for(let j=i+1;j<particles.length;j++){
+            const q=particles[j];
+            let dx=p.x-q.x;
+            let dy=p.y-q.y;
+            if(dx*dx+dy*dy<120*120){
+                ctx.strokeStyle="rgba(0,255,255,0.07)";
+                ctx.beginPath();
+                ctx.moveTo(p.x,p.y);
+                ctx.lineTo(q.x,q.y);
+                ctx.stroke();
+            }
+        }
+    }
+
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>

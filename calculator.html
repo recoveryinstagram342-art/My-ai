@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>A-S AI | Quantum Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+    font-family:'Inter',sans-serif;
+    background:#040915;
+    overflow:hidden;
+    color:white;
+    opacity:0;
+    transition:opacity 0.8s ease;
+}
+canvas{position:fixed;top:0;left:0;z-index:-1;}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 40px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid rgba(0,255,255,0.2);
+}
+
+.logo{
+    font-family:'Orbitron',sans-serif;
+    font-size:20px;
+    background:linear-gradient(90deg,#00f5ff,#8f00ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.back{
+    padding:8px 16px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:linear-gradient(90deg,#00f5ff,#8f00ff);
+    color:white;
+    transition:0.3s;
+}
+.back:hover{
+    box-shadow:0 0 15px #8f00ff;
+    transform:translateY(-2px);
+}
+
+.container{
+    height:calc(100vh - 80px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.calculator{
+    width:360px;
+    padding:30px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(25px);
+    border:1px solid rgba(0,255,255,0.3);
+    box-shadow:0 0 40px rgba(0,255,255,0.15);
+}
+
+.display{
+    width:100%;
+    height:60px;
+    margin-bottom:20px;
+    border:none;
+    border-radius:10px;
+    background:rgba(0,0,0,0.4);
+    color:#00f5ff;
+    font-size:22px;
+    padding:10px;
+    text-align:right;
+}
+
+.result-glow{
+    animation:glow 0.5s ease;
+}
+@keyframes glow{
+    0%{box-shadow:0 0 5px #00f5ff;}
+    100%{box-shadow:0 0 20px #8f00ff;}
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+}
+
+button{
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+    background:rgba(255,255,255,0.05);
+    color:white;
+    transition:0.3s;
+}
+
+button:hover{
+    background:linear-gradient(90deg,#00f5ff,#8f00ff);
+    box-shadow:0 0 15px #8f00ff;
+    transform:translateY(-3px);
+}
+
+.equal{grid-column:span 2;}
+.func{background:rgba(143,0,255,0.2);}
+</style>
+</head>
+<body>
+
+<canvas id="network"></canvas>
+
+<header>
+<div class="logo">A-S AI Quantum Calculator</div>
+<button class="back" onclick="goBack()">Dashboard</button>
+</header>
+
+<div class="container">
+<div class="calculator">
+<input type="text" id="display" class="display" readonly>
+
+<div class="buttons">
+<button onclick="clearDisplay()">C</button>
+<button onclick="append('%')">%</button>
+<button onclick="append('/')">/</button>
+<button onclick="append('*')">*</button>
+
+<button onclick="append('7')">7</button>
+<button onclick="append('8')">8</button>
+<button onclick="append('9')">9</button>
+<button onclick="append('-')">-</button>
+
+<button onclick="append('4')">4</button>
+<button onclick="append('5')">5</button>
+<button onclick="append('6')">6</button>
+<button onclick="append('+')">+</button>
+
+<button onclick="append('1')">1</button>
+<button onclick="append('2')">2</button>
+<button onclick="append('3')">3</button>
+<button onclick="calculate()" class="equal">=</button>
+
+<button onclick="append('0')">0</button>
+<button onclick="append('.')">.</button>
+<button class="func" onclick="square()">x²</button>
+<button class="func" onclick="sqrt()">√</button>
+
+<button class="func" onclick="append(Math.PI)">π</button>
+<button class="func" onclick="sin()">sin</button>
+<button class="func" onclick="cos()">cos</button>
+<button class="func" onclick="tan()">tan</button>
+</div>
+</div>
+</div>
+
+<script>
+/* SECURITY CHECK */
+if(localStorage.getItem("asai_verified")!=="true"){
+    window.location.href="login.html";
+}
+
+/* FADE IN */
+document.body.style.opacity="1";
+
+const display=document.getElementById("display");
+
+function append(v){ display.value+=v; }
+function clearDisplay(){ display.value=""; }
+
+function calculate(){
+    try{
+        if(!/^[0-9+\-*/%.() ]+$/.test(display.value)) throw "Invalid";
+        let result=Function('"use strict";return ('+display.value+')')();
+        display.value=result;
+        display.classList.add("result-glow");
+        setTimeout(()=>display.classList.remove("result-glow"),500);
+    }catch{
+        display.value="Error";
+    }
+}
+
+/* Scientific */
+function square(){ display.value=Math.pow(Number(display.value),2); }
+function sqrt(){ display.value=Math.sqrt(Number(display.value)); }
+function sin(){ display.value=Math.sin(Number(display.value)); }
+function cos(){ display.value=Math.cos(Number(display.value)); }
+function tan(){ display.value=Math.tan(Number(display.value)); }
+
+function goBack(){
+    document.body.style.opacity="0";
+    setTimeout(()=>window.location.href="dash.html",600);
+}
+
+/* Keyboard Support */
+document.addEventListener("keydown",(e)=>{
+    if((e.key>='0'&&e.key<='9')||"+-*/.%".includes(e.key)) append(e.key);
+    if(e.key==="Enter") calculate();
+    if(e.key==="Backspace") display.value=display.value.slice(0,-1);
+});
+
+/* NEURAL BACKGROUND FIXED */
+const canvas=document.getElementById("network");
+const ctx=canvas.getContext("2d");
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resize();
+window.addEventListener("resize",resize);
+
+let mouse={x:null,y:null};
+window.addEventListener("mousemove",e=>{mouse.x=e.x;mouse.y=e.y;});
+
+class Node{
+    constructor(){
+        this.x=Math.random()*canvas.width;
+        this.y=Math.random()*canvas.height;
+        this.dx=(Math.random()-0.5)*0.4;
+        this.dy=(Math.random()-0.5)*0.4;
+    }
+    update(){
+        this.x+=this.dx; this.y+=this.dy;
+        if(this.x<0||this.x>canvas.width)this.dx*=-1;
+        if(this.y<0||this.y>canvas.height)this.dy*=-1;
+    }
+    draw(){
+        ctx.fillStyle="#00f5ff";
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,2,0,Math.PI*2);
+        ctx.fill();
+    }
+}
+
+let particles=[];
+for(let i=0;i<70;i++)particles.push(new Node());
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(let i=0;i<particles.length;i++){
+        let p=particles[i];
+        p.update(); p.draw();
+
+        if(mouse.x){
+            let dx=p.x-mouse.x, dy=p.y-mouse.y;
+            if(dx*dx+dy*dy<150*150){
+                ctx.strokeStyle="rgba(143,0,255,0.2)";
+                ctx.beginPath();
+                ctx.moveTo(p.x,p.y);
+                ctx.lineTo(mouse.x,mouse.y);
+                ctx.stroke();
+            }
+        }
+
+        for(let j=i+1;j<particles.length;j++){
+            let q=particles[j];
+            let dx=p.x-q.x, dy=p.y-q.y;
+            if(dx*dx+dy*dy<120*120){
+                ctx.strokeStyle="rgba(0,255,255,0.06)";
+                ctx.beginPath();
+                ctx.moveTo(p.x,p.y);
+                ctx.lineTo(q.x,q.y);
+                ctx.stroke();
+            }
+        }
+    }
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
